@@ -18,6 +18,6 @@ app.use("/api/stores", storeRoutes);
 app.use("/api/ratings", ratingRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/store-owner", ownerDashboardRoutes);
-app.use("/api/auth", authRoutes);
+app.use("/api/login", authRoutes);
 
 module.exports = app;

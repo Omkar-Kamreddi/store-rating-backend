@@ -1,14 +1,16 @@
 const Store = require("../models/Store");
 const Rating = require("../models/Rating");
 const User = require("../models/User");
-const { fn, col } = require("sequelize");
 
 const getStoreOwnerDashboard = async (req, res) => {
     try {
 
-        const storeId = req.params.storeId;
+        const ownerId = req.user.id;
 
-        const store = await Store.findByPk(storeId, {
+        const store = await Store.findOne({
+            where: {
+                owner_id: ownerId
+            },
             include: [
                 {
                     model: Rating,
@@ -25,7 +27,7 @@ const getStoreOwnerDashboard = async (req, res) => {
         if (!store) {
             return res.status(404).json({
                 success: false,
-                message: "Store not found"
+                message: "No store found for this owner"
             });
         }
 
@@ -34,16 +36,23 @@ const getStoreOwnerDashboard = async (req, res) => {
             "avg",
             {
                 where: {
-                    store_id: storeId
+                    store_id: store.id
                 }
             }
         );
+
+        const ratings = store.Ratings.map((rating) => ({
+            id: rating.id,
+            rating: rating.rating,
+            user: rating.User?.name,
+            email: rating.User?.email
+        }));
 
         res.status(200).json({
             success: true,
             storeName: store.name,
             averageRating: Number(avgRating || 0).toFixed(2),
-            ratings: store.Ratings
+            ratings
         });
 
     } catch (error) {
@@ -55,4 +64,6 @@ const getStoreOwnerDashboard = async (req, res) => {
     }
 };
 
-module.exports = {getStoreOwnerDashboard};
+module.exports = {
+    getStoreOwnerDashboard
+};
